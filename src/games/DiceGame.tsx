@@ -23,7 +23,7 @@ export default function DiceGame({ api, room, state, you }: GP<DiceState>) {
           const loser = rolled && state.losers.includes(p.id);
           return (
             <div key={p.id} className={`dice-cell${loser ? ' loser' : ''}${p.id === you ? ' me' : ''}`}>
-              <Avatar player={p} you={you} size={34} />
+              <Avatar player={p} you={you} size={38} />
               <span className="dice-name">{p.name}</span>
               <div className={`dice-pair${rolled ? ' tumble' : ''}`}>
                 <Die value={rolls[0]} size={32} />

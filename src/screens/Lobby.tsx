@@ -87,7 +87,7 @@ export default function Lobby({ api }: { api: RoomApi }) {
       <div className="players-grid">
         {room.players.map((p) => (
           <div key={p.id} className={`pcard${p.id === api.you ? ' me' : ''}`}>
-            <Avatar player={p} you={api.you} size={40} />
+            <Avatar player={p} you={api.you} size={44} />
             <div className="pcard-text">
               <span className="pcard-name">{p.name}</span>
               {p.id === room.hostId ? <span className="pcard-role">{t('lobby.host')}</span> : null}

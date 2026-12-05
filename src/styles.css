@@ -308,10 +308,11 @@ input {
 .pavatar {
   position: relative;
   flex: none;
-  border-radius: 50%;
+  border-radius: 30%;
   border: 2px solid var(--line);
   display: grid;
   place-items: center;
+  overflow: hidden;
   transition: box-shadow 0.25s, transform 0.2s;
 }
 
@@ -320,7 +321,18 @@ input {
 }
 
 .pavatar-emoji {
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-align: center;
+  word-break: break-all;
+  overflow: hidden;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 .pavatar-badge {
@@ -488,6 +500,33 @@ input {
   font-size: 12px;
   color: var(--muted);
   margin-bottom: -4px;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.name-row .input {
+  flex: 1;
+}
+
+.name-preview {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 30%;
+  border: 2px solid;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  font-weight: 800;
+  line-height: 1.02;
+  text-align: center;
+  word-break: break-all;
+  overflow: hidden;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 
 .join-row {

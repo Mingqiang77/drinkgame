@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
 import type { Player, RoomBase } from './shared/types';
 import type { RoomApi } from './net';
+import { avatarFontSize } from './shared/rng';
 
 /* ------------------------------------------------------------------ basics */
 
@@ -37,7 +38,7 @@ export function Avatar({
         background: `radial-gradient(circle at 35% 25%, ${player.color}55, ${player.color}18)`,
         borderColor: active ? player.color : 'rgba(255,255,255,.12)',
         opacity: dim ? 0.4 : 1,
-        fontSize: size * 0.44,
+        fontSize: avatarFontSize(player.avatar, size),
       }}
       title={player.name}
     >
@@ -65,7 +66,7 @@ export function PlayerStrip({
     <div className="pstrip">
       {players.map((p) => (
         <div key={p.id} className={`pstrip-item${activeId === p.id ? ' active' : ''}`}>
-          <Avatar player={p} you={you} size={44} active={activeId === p.id} badge={badgeFor?.(p)} />
+          <Avatar player={p} you={you} size={46} active={activeId === p.id} badge={badgeFor?.(p)} />
           <span className="pstrip-name">
             {p.name}
             {p.id === you ? <i className="me-dot" /> : null}

@@ -48,3 +48,35 @@ export const PLAYER_COLORS = [
 ];
 
 export const AVATARS = ['🍺', '🍷', '🥃', '🍸', '🥂', '🍹', '🫧', '🎲', '🔥', '💀', '👑', '🦄', '🐙', '🌶️', '🍋', '🧊'];
+
+/** 昵称最多 10 个字符 */
+export const NAME_MAX = 10;
+
+const WIDE = /[\u2e80-\u9fff\uac00-\ud7af\u3040-\u30ff\uff00-\uffef]/;
+
+/** 估算一段文字的显示宽度（以「一个汉字」为单位） */
+export function emWidth(name: string): number {
+  let w = 0;
+  for (const ch of name) w += WIDE.test(ch) ? 1 : 0.58;
+  return Math.max(0.4, w);
+}
+
+/** 头像里放下整个昵称所需字号：最多 3 行，字号随字数收缩 */
+export function avatarFontSize(name: string, size: number): number {
+  const em = emWidth(name);
+  const inner = Math.max(8, size - 8); // 去掉边框与内边距
+  const lines = em <= 2.2 ? 1 : em <= 5 ? 2 : 3;
+  const perLine = Math.max(1, Math.ceil(em / lines));
+  const font = Math.min(size * 0.44, (inner * 0.97) / perLine, (inner * 0.92) / lines);
+  return Math.max(6, font);
+}
+
+/** 头像底色由昵称决定，同一个人每次进来颜色一致 */
+export function colorOf(name: string): string {
+  let h = 2166136261;
+  for (const ch of name) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 16777619);
+  }
+  return PLAYER_COLORS[Math.abs(h) % PLAYER_COLORS.length];
+}

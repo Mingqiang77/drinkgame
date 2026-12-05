@@ -14,7 +14,7 @@ import type {
   RoomSettings,
   S2C,
 } from '../src/shared/types.ts';
-import { AVATARS, PLAYER_COLORS, uid } from '../src/shared/rng.ts';
+import { colorOf, NAME_MAX, uid } from '../src/shared/rng.ts';
 import { botStep } from '../src/shared/bots.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -46,7 +46,7 @@ function send(ws: WebSocket, msg: S2C) {
 }
 
 function cleanName(raw: unknown): string {
-  const name = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  const name = Array.from(String(raw ?? '').replace(/\s+/g, ' ').trim()).slice(0, NAME_MAX).join('');
   return name || '玩家';
 }
 
@@ -73,8 +73,8 @@ function addPlayer(room: Room, name: string, bot = false): Player {
   const player: Player = {
     id: uid(bot ? 'b' : 'p'),
     name,
-    avatar: bot ? '🤖' : AVATARS[room.players.length % AVATARS.length],
-    color: PLAYER_COLORS[room.players.length % PLAYER_COLORS.length],
+    avatar: bot ? '🤖' : name,
+    color: colorOf(name),
     connected: true,
     joinedAt: Date.now(),
     bot,
@@ -322,6 +322,8 @@ function handleMessage(ws: WebSocket, raw: string) {
     }
     case 'rename': {
       player.name = cleanName(msg.name) || player.name;
+      player.avatar = player.name;
+      player.color = colorOf(player.name);
       break;
     }
     case 'addBot': {

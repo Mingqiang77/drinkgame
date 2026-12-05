@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import type { RoomApi } from '../net';
 import { sfx } from '../sfx';
+import { avatarFontSize, colorOf, NAME_MAX } from '../shared/rng';
 
 function storedName(): string {
   try {
@@ -17,6 +18,8 @@ export default function Home({ api }: { api: RoomApi }) {
   const [name, setName] = useState(storedName);
   const [code, setCode] = useState(() => new URLSearchParams(location.search).get('code')?.slice(0, 4) ?? '');
   const [busy, setBusy] = useState(false);
+  const previewName = name.trim() || '?';
+  const previewColor = colorOf(previewName);
 
   useEffect(() => {
     if (api.room) setBusy(false);
@@ -50,14 +53,28 @@ export default function Home({ api }: { api: RoomApi }) {
 
       <section className="panel home-card">
         <label className="field-label">{t('home.name')}</label>
-        <input
-          className="input"
-          value={name}
-          onChange={(e) => setName(e.target.value.slice(0, 12))}
-          placeholder={t('home.namePh')}
-          maxLength={12}
-          autoComplete="nickname"
-        />
+        <div className="name-row">
+          <div
+            className="name-preview"
+            style={{
+              color: previewColor,
+              borderColor: `${previewColor}88`,
+              background: `radial-gradient(circle at 35% 25%, ${previewColor}44, ${previewColor}12)`,
+              fontSize: avatarFontSize(previewName, 48),
+            }}
+            aria-hidden
+          >
+            {previewName}
+          </div>
+          <input
+            className="input"
+            value={name}
+            onChange={(e) => setName(e.target.value.slice(0, NAME_MAX))}
+            placeholder={t('home.namePh')}
+            maxLength={NAME_MAX}
+            autoComplete="nickname"
+          />
+        </div>
 
         <button className="btn btn-primary btn-xl" onClick={create} disabled={busy}>
           {busy ? '…' : t('home.create')}
