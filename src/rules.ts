@@ -10,16 +10,16 @@ export interface RuleText {
 
 const zh: Record<GameId, RuleText> = {
   wheel: {
-    tagline: '转到哪条，就执行哪条。',
-    duration: '约 10 秒',
+    tagline: '轮流转，转到哪条谁就执行。',
+    duration: '约 15 秒 / 人',
     steps: [
-      '任意玩家点「转」，转盘开始旋转。',
-      '停下后，顶部指针指向的扇区就是结果。',
-      '按结果执行：喝一口 / 喝半杯 / 一口闷 / 全场喝 / 指定一人 / 免死金牌 / 真心话 / 大冒险。',
-      '「指定一人」由转盘的人挑一个玩家执行；「免死金牌」可以抵掉自己下一次惩罚。',
+      '按顺序轮流：轮到谁，就只有谁的手机能点「转」（其他人按钮是灰的）。',
+      '停下后按结果执行，共 11 格：喝一口 / 半杯 / 一口闷 / 连喝两口 / 全场喝 / 下家喝 / 指定一人 / 喝口水 / 5 个深蹲 / 给全场倒酒 / 免死金牌。',
+      '转到「指定一人」：转盘的人点一个玩家，被点到的人喝。',
+      '转到「全场喝」所有人一起喝；「免死金牌」是转盘的人下次免罚。',
     ],
-    result: '没有输赢，转到什么就做什么，由在场的人一起监督。',
-    tips: ['转到「真心话」或「大冒险」，由其他玩家出题。', '开了无酒精模式后，所有「喝」都会换成水和表演。'],
+    result: '执行完点「下一位」，轮到下一个人转，一圈圈来。',
+    tips: ['只有当前玩家能转，别人抢不了。', '没有要当众表演的项目，内向的朋友也不用硬撑。', '开了无酒精模式后，所有「喝」都会换成水。'],
   },
   numberBomb: {
     tagline: '1–100 里埋着一颗雷，谁踩谁喝。',
@@ -121,16 +121,16 @@ const zh: Record<GameId, RuleText> = {
 
 const en: Record<GameId, RuleText> = {
   wheel: {
-    tagline: 'Whatever it lands on, you do.',
-    duration: '~10 sec',
+    tagline: 'Take turns: spin, and the result hits you.',
+    duration: '~15 sec per player',
     steps: [
-      'Anyone taps “Spin” and the wheel starts turning.',
-      'When it stops, the pointer at the top shows the result.',
-      'Follow it: one sip / half a glass / down it / everyone drinks / pick someone / immunity / truth / dare.',
-      '“Pick someone” means the spinner chooses a player; “Immunity” cancels your next punishment.',
+      'Take turns. Only the player whose turn it is can tap “Spin” — everyone else sees a greyed button.',
+      'Whatever it lands on applies — 11 slices: one sip / half a glass / down it / two sips / everyone drinks / next player drinks / pick someone / sip water / 5 squats / refill everyone / immunity.',
+      '“Pick someone”: the spinner chooses a player, and that player drinks.',
+      '“Everyone drinks” hits the whole table; “Immunity” saves the spinner from their next penalty.',
     ],
-    result: 'No winners or losers — just do what it says.',
-    tips: ['For Truth or Dare, the others write the question.', 'In no-alcohol mode every drink becomes water or a performance.'],
+    result: 'Tap “Next player” when done — the turn moves on.',
+    tips: ['Only the current player can spin, so nobody can jump the queue.', 'Nothing to perform in front of the group — introverts can relax.', 'In no-alcohol mode every drink becomes water.'],
   },
   numberBomb: {
     tagline: 'A bomb hides in 1–100. Guess it and you drink.',

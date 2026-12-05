@@ -94,6 +94,7 @@ async function main() {
   b.send({ t: 'join', code: a.code, name: b.name, lang: 'zh' });
   cc.send({ t: 'join', code: a.code, name: cc.name, lang: 'zh' });
   d.send({ t: 'join', code: a.code, name: d.name, lang: 'zh' });
+  await Promise.all([b, cc, d].map((c) => c.waitFor((m) => m.t === 'joined', 'joined')));
   await a.waitRoom((r) => r.players.length === 4, '4 players');
   check('3 人加入后房内 4 人', a.room.players.length === 4);
 
@@ -104,14 +105,25 @@ async function main() {
   // ---- 命运转盘
   a.send({ t: 'start', gameId: 'wheel' });
   await a.waitRoom((r) => r.gameId === 'wheel', 'wheel start');
-  check('转盘：人数校验通过并开局', a.room.gameId === 'wheel');
+  check('转盘：轮到第一位玩家', a.room.game.turn === 0);
   await a.act({ type: 'SPIN' });
   await a.waitRoom((r) => r.game && r.game.result !== null, 'wheel result');
   check('转盘：产生结果扇区', typeof a.room.game.result === 'number');
   const rot = a.room.game.rotation;
-  await a.act({ type: 'SPIN' });
+  await b.act({ type: 'SPIN' });
+  await sleep(300);
+  check('转盘：不是自己的回合不能转', a.room.game.rotation === rot);
+  await b.act({ type: 'NEXT' });
+  await sleep(300);
+  check('转盘：别人不能替你点下一位', a.room.game.turn === 0 && a.room.game.result !== null);
+  await a.act({ type: 'NEXT' });
+  await a.waitRoom((r) => r.game && r.game.turn === 1 && r.game.result === null, 'wheel next');
+  check('转盘：下一位换人', a.room.game.turn === 1);
+  const turn2 = a.room.players[a.room.game.turn % 4];
+  const c2 = [a, b, cc, d].find((c) => c.you === turn2.id);
+  await c2.act({ type: 'SPIN' });
   await a.waitRoom((r) => r.game && r.game.rotation > rot, 'wheel spin 2');
-  check('转盘：第二次转动角度递增', a.room.game.rotation > rot);
+  check('转盘：换人后可以继续转', a.room.game.rotation > rot);
 
   // ---- 数字炸弹
   a.send({ t: 'start', gameId: 'numberBomb' });
@@ -272,6 +284,21 @@ async function main() {
     firstHolderPlayer?.bot ? e.room.game.passes > 0 || e.room.game.exploded : holderNow !== undefined,
   );
   e.close();
+
+  // ---- 机器人转完自动点「下一位」
+  const f = makeClient('转盘测试');
+  await f.ready;
+  f.send({ t: 'create', name: f.name, lang: 'zh' });
+  await f.waitFor((m) => m.t === 'joined', 'wheel solo joined');
+  f.send({ t: 'start', gameId: 'wheel' });
+  await f.waitRoom((r) => r.gameId === 'wheel', 'wheel solo start');
+  await f.act({ type: 'SPIN' });
+  await f.waitRoom((r) => r.game && r.game.result !== null, 'wheel solo result');
+  await f.act({ type: 'NEXT' });
+  await f.waitRoom((r) => r.game.turn === 1, 'wheel solo next');
+  await f.waitRoom((r) => r.game.turn === 0 && r.game.result === null, 'bot advances turn', 15000);
+  check('机器人转完会自动点下一位', f.room.game.turn === 0);
+  f.close();
 
   // ---- 离开
   d.send({ t: 'leave' });

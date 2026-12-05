@@ -7,6 +7,7 @@ import type { KingState } from './games/king';
 import type { ReactionState } from './games/reaction';
 import type { NeverState } from './games/neverHave';
 import { DICE_PER_PLAYER, type LiarState } from './games/liarsDice';
+import type { WheelState } from './games/wheel';
 
 export interface BotStep {
   botId: string;
@@ -24,9 +25,24 @@ export function botStep(room: RoomBase, rng: () => number = Math.random): BotSte
   const botAt = (id: string | null | undefined) => players.find((p) => p.id === id && p.bot);
 
   switch (room.gameId as GameId) {
-    case 'wheel':
     case 'dice':
       return null;
+
+    case 'wheel': {
+      const s = room.game as WheelState;
+      const cur = players[s.turn % players.length];
+      if (!cur?.bot) return null;
+      if (s.result === null) {
+        return { botId: cur.id, action: { type: 'SPIN' }, delay: 900 + rng() * 700 };
+      }
+      if (s.segments[s.result] === 'pick' && !s.picked) {
+        const others = players.filter((p) => p.id !== cur.id);
+        const target = others[Math.floor(rng() * others.length)];
+        if (target) return { botId: cur.id, action: { type: 'PICK', playerId: target.id }, delay: 800 + rng() * 600 };
+      }
+      // 机器人转完替大家推进下一位
+      return { botId: cur.id, action: { type: 'NEXT' }, delay: 3200 + rng() * 600 };
+    }
 
     case 'numberBomb': {
       const s = room.game as NumberBombState;
