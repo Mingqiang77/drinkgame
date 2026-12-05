@@ -68,6 +68,22 @@ npm start
 2. **一局接一局**：每个游戏结束后都有「下一位 / 再来一局 / 换游戏」，不用回到首页重开；房间和玩家一直在
 3. **可炫耀的收尾**：战报把一晚的输赢变成一张图，能直接发群——下一场的人就从这里来（游戏重复度会显著影响留存，[参考](https://repositorio.insper.edu.br/handle/11224/8129)）
 
+## 部署到免费公网（Render）
+
+仓库自带 [`render.yaml`](./render.yaml)，用 Render Blueprint 一键部署：
+
+1. 打开 <https://render.com/deploy?repo=https://github.com/Mingqiang77/drinkgame>
+2. 用 GitHub 登录，授权 Render 读取这个仓库
+3. 点 **Apply**，等 2–3 分钟构建完成
+4. 得到 `https://drinkgame-xxxx.onrender.com`，手机和电脑都能直接打开
+
+免费实例的注意点：
+
+- 15 分钟没人访问会休眠，下次打开需要 30–60 秒唤醒（唤醒后正常）
+- 房间存在内存里，服务重启或休眠会清空正在进行的房间（聚会场景够用）
+- 只能跑**单个实例**，多实例会导致房间不同步；免费计划默认就是 1 个
+- 纯静态托管（Vercel / Netlify / GitHub Pages）跑不了 WebSocket 房间，必须用这种带 Node 进程的方案
+
 ## 技术栈
 
 - 前端：React 19 + TypeScript + Vite，手写 CSS（无 UI 框架），WebAudio 合成音效
