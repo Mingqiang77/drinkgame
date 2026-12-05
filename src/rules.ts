@@ -14,7 +14,7 @@ const zh: Record<GameId, RuleText> = {
     duration: '约 15 秒 / 人',
     steps: [
       '按顺序轮流：轮到谁，就只有谁的手机能点「转」（其他人按钮是灰的）。',
-      '停下后按结果执行，共 11 格：喝一口 / 半杯 / 一口闷 / 连喝两口 / 全场喝 / 下家喝 / 指定一人 / 喝口水 / 5 个深蹲 / 给全场倒酒 / 免死金牌。',
+      '停下后按结果执行，共 21 格：以喝酒为主（一口 / 半杯 / 一口闷 / 两口 / 三口 / 全场喝 / 上家喝 / 下家喝 / 对面碰杯 / 5 秒喝完…），夹杂小任务（左手 / 闭眼 / 站着 / 定住 10 秒 / 拍手 / 深蹲 / 倒酒），还有指定一人和免死金牌。',
       '转到「指定一人」：转盘的人点一个玩家，被点到的人喝。',
       '转到「全场喝」所有人一起喝；「免死金牌」是转盘的人下次免罚。',
     ],
@@ -105,6 +105,31 @@ const zh: Record<GameId, RuleText> = {
     result: '所有人都点完后，反应最慢的人喝。',
     tips: ['红了千万别点，抢跑直接罚。', '尽量都用同一个 Wi-Fi，网络延迟会影响成绩。'],
   },
+  wuhuaguo: {
+    tagline: '4 人一副牌，先出完的人赢；无花果直接获胜。',
+    duration: '5–10 分钟 / 局',
+    steps: [
+      '4 人各发 13 张，第一局由拿到红桃 3 的人先出，之后每局由上局赢家先出。',
+      '出牌逆时针轮转，牌型有：单张、对子、三张、顺子（4 张以上连续）、炸弹（四张）。',
+      '下家要压过上家：同牌型比点数，炸弹最大；压不过就点「不要」。',
+      '其他人都不要时，最后出牌的人开始新一轮。',
+      '无花果（四张 3 / 四张 2 / 六对半 / A–K 完整顺子 / 只有 3–10）：发牌后按顺序亮牌确认，成立直接赢。',
+    ],
+    result: '先出完手牌的人赢；输家按剩牌数喝，剩最多的喝两口，其余各一口。无花果成立时其余三人各喝一口。',
+    tips: ['顺子不含 2，A 可以接在 K 后面。', '手上牌型不齐时别急着亮无花果，先数清楚。'],
+  },
+  blackjack: {
+    tagline: '和庄家比点数，别超过 21。',
+    duration: '1–2 分钟 / 局',
+    steps: [
+      '每人发两张明牌，庄家一张明牌、一张暗牌。',
+      '按顺序轮流选择：要牌（再加一张）或停牌（不再要牌）。',
+      '超过 21 点立刻爆牌，当场喝一口。',
+      '所有人都停牌后，庄家补牌到 17 点，然后比大小。',
+    ],
+    result: '点数比庄家小、或者爆牌的人喝一口；赢和平局不喝，庄家爆牌全场免喝。',
+    tips: ['16 点以下基本要牌，17 点以上可以停。', 'A 可以当 1 或 11，别把自己算爆了。'],
+  },
   neverHave: {
     tagline: '做过的举手，喝一口。',
     duration: '1–2 分钟 / 题',
@@ -125,7 +150,7 @@ const en: Record<GameId, RuleText> = {
     duration: '~15 sec per player',
     steps: [
       'Take turns. Only the player whose turn it is can tap “Spin” — everyone else sees a greyed button.',
-      'Whatever it lands on applies — 11 slices: one sip / half a glass / down it / two sips / everyone drinks / next player drinks / pick someone / sip water / 5 squats / refill everyone / immunity.',
+      'Whatever it lands on applies — 21 slices, mostly drinking (sip / half / shot / two / three / everyone / previous / next / opposite toast / 5-second finish…) plus small tasks (left hand / eyes closed / standing / freeze 10s / clap / squats / refill), and pick-someone / immunity.',
       '“Pick someone”: the spinner chooses a player, and that player drinks.',
       '“Everyone drinks” hits the whole table; “Immunity” saves the spinner from their next penalty.',
     ],
@@ -215,6 +240,31 @@ const en: Record<GameId, RuleText> = {
     ],
     result: 'When everyone has tapped, the slowest reaction drinks.',
     tips: ['Never tap on red — false starts are punished on the spot.', 'Stay on the same Wi-Fi; network lag affects your time.'],
+  },
+  wuhuaguo: {
+    tagline: 'Four-player climbing game — empty your hand first. A special hand wins instantly.',
+    duration: '5–10 min per round',
+    steps: [
+      'Deal 13 cards each. The holder of the 3 of hearts leads the first round; the winner leads the next.',
+      'Play counter-clockwise with singles, pairs, triples, straights (4+ consecutive) and bombs (four of a kind).',
+      'Beat the previous play with the same type and a higher rank; bombs beat everything. If you cannot beat it, pass.',
+      'When everyone passes, the last player to play starts a new trick.',
+      'Special hands (four 3s / four 2s / six pairs + one / A–K straight / only 3–10): after the deal, players declare in order and reveal to confirm. A valid one wins instantly.',
+    ],
+    result: 'First to empty their hand wins. Losers drink by cards left — most cards drinks 2, the rest 1 each. A special hand makes the other three drink 1 each.',
+    tips: ['Straights exclude 2s; A can follow K.', 'Do not rush a special-hand call — count your cards first.'],
+  },
+  blackjack: {
+    tagline: 'Beat the dealer without going over 21.',
+    duration: '1–2 min per round',
+    steps: [
+      'Everyone gets two cards; the dealer shows one and hides one.',
+      'Take turns: Hit for another card, or Stand and stop.',
+      'Go over 21 and you bust — take a sip right away.',
+      'When everyone stands, the dealer draws to 17 and hands are compared.',
+    ],
+    result: 'Lower than the dealer, or busted: take a sip. Win or push: no drink. Dealer busts: nobody drinks.',
+    tips: ['Hit on 16 or less, stand on 17 or more.', 'Aces count as 1 or 11 — do not blow past 21.'],
   },
   neverHave: {
     tagline: 'If you have done it, take a sip.',

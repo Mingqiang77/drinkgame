@@ -333,6 +333,8 @@ function handleMessage(ws: WebSocket, raw: string) {
     }
     case 'kick': {
       if (!isHost || msg.playerId === room.hostId) return;
+      // 只在大厅里移除，避免游戏进行中把状态弄乱
+      if (room.phase !== 'lobby') return;
       const target = room.sockets.get(msg.playerId);
       room.players = room.players.filter((p) => p.id !== msg.playerId);
       delete room.stats[msg.playerId];

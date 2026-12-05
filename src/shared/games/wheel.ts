@@ -1,16 +1,26 @@
-import type { GameDef, GameAction, ReduceResult } from '../types';
+import type { Ctx, Effect, GameDef, GameAction, ReduceResult } from '../types';
 
 export type WheelSeg =
   | 'sip'
   | 'half'
   | 'shot'
   | 'double'
+  | 'triple'
   | 'all'
-  | 'pick'
+  | 'all2'
+  | 'opposite'
+  | 'prev'
   | 'next'
+  | 'fast'
+  | 'lastHand'
+  | 'eyesClosed'
+  | 'stand'
+  | 'freeze'
+  | 'clap'
   | 'water'
   | 'squat'
   | 'refill'
+  | 'pick'
   | 'immune';
 
 export interface WheelState {
@@ -29,13 +39,23 @@ const SEGMENTS: WheelSeg[] = [
   'sip',
   'pick',
   'half',
+  'lastHand',
+  'triple',
+  'opposite',
   'double',
+  'eyesClosed',
   'shot',
   'all',
+  'prev',
+  'fast',
   'next',
+  'freeze',
   'water',
+  'clap',
   'squat',
+  'stand',
   'refill',
+  'all2',
   'immune',
 ];
 
@@ -69,7 +89,9 @@ export const wheel: GameDef<WheelState> = {
     if (action.type === 'SPIN') {
       if (state.result !== null) return null;
       if (ctx.playerId !== current.id) return null;
-      return { state: spin(state, ctx.rng) };
+      const next = spin(state, ctx.rng);
+      const seg = next.segments[next.result as number];
+      return { state: next, effects: sipEffects(seg, state.turn, ctx) };
     }
 
     if (action.type === 'PICK') {
@@ -78,7 +100,10 @@ export const wheel: GameDef<WheelState> = {
       if (ctx.playerId !== current.id) return null;
       const target = String(action.playerId ?? '');
       if (target === current.id || !ctx.players.some((p) => p.id === target)) return null;
-      return { state: { ...state, picked: target } };
+      return {
+        state: { ...state, picked: target },
+        effects: [{ type: 'stats', playerId: target, sips: 1 }],
+      };
     }
 
     if (action.type === 'NEXT') {
@@ -97,3 +122,46 @@ export const wheel: GameDef<WheelState> = {
 
   view: (state) => state,
 };
+
+/** 记一口酒，用于战报统计 */
+function sipEffects(seg: WheelSeg, turn: number, ctx: Ctx): Effect[] {
+  const n = ctx.players.length;
+  if (!n) return [];
+  const cur = ctx.players[turn % n];
+  const nextP = ctx.players[(turn + 1) % n];
+  const prevP = ctx.players[(turn - 1 + n) % n];
+  const oppositeP = n > 1 ? ctx.players[(turn + Math.floor(n / 2)) % n] : cur;
+  const self = (sips: number) => [{ type: 'stats' as const, playerId: cur.id, sips }];
+
+  switch (seg) {
+    case 'sip':
+    case 'lastHand':
+    case 'eyesClosed':
+    case 'stand':
+      return self(1);
+    case 'half':
+    case 'double':
+    case 'fast':
+      return self(2);
+    case 'triple':
+    case 'shot':
+      return self(3);
+    case 'all':
+      return ctx.players.map((p) => ({ type: 'stats' as const, playerId: p.id, sips: 1 }));
+    case 'all2':
+      return ctx.players.map((p) => ({ type: 'stats' as const, playerId: p.id, sips: 2 }));
+    case 'next':
+      return nextP ? [{ type: 'stats', playerId: nextP.id, sips: 1 }] : [];
+    case 'prev':
+      return prevP ? [{ type: 'stats', playerId: prevP.id, sips: 1 }] : [];
+    case 'opposite':
+      return oppositeP && oppositeP.id !== cur.id
+        ? [
+            { type: 'stats', playerId: cur.id, sips: 1 },
+            { type: 'stats', playerId: oppositeP.id, sips: 1 },
+          ]
+        : self(1);
+    default:
+      return [];
+  }
+}

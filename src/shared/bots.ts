@@ -1,4 +1,5 @@
 import type { GameAction, GameId, RoomBase } from './types';
+import type { Combo } from './games/wuhuaguo';
 import { PUNISH } from './content';
 import type { NumberBombState } from './games/numberBomb';
 import type { CountdownState } from './games/countdown';
@@ -8,6 +9,8 @@ import type { ReactionState } from './games/reaction';
 import type { NeverState } from './games/neverHave';
 import { DICE_PER_PLAYER, type LiarState } from './games/liarsDice';
 import type { WheelState } from './games/wheel';
+import { handTotal, type BlackjackState } from './games/blackjack';
+import { cardId, detectSpecial, type Card, type WuState } from './games/wuhuaguo';
 
 export interface BotStep {
   botId: string;
@@ -19,6 +22,28 @@ export interface BotStep {
  * 轮到机器人时该做什么。返回 null 表示当前没有需要机器人处理的动作。
  * 每次状态变化后由服务端调用一次，避免机器人卡住牌桌。
  */
+function botPick(hand: Card[], last: Combo | null): Card[] | null {
+  const byRank = new Map<number, Card[]>();
+  for (const c of hand) {
+    const list = byRank.get(c.r) ?? [];
+    list.push(c);
+    byRank.set(c.r, list);
+  }
+  const ranksAsc = [...byRank.keys()].sort((a, b) => a - b);
+  const minRank = last ? last.rank : -1;
+
+  if (!last) {
+    const r = ranksAsc[0];
+    return r === undefined ? null : [byRank.get(r)![0]];
+  }
+  const size = last.type === 'pair' ? 2 : last.type === 'triple' ? 3 : 1;
+  if (last.type === 'single' || last.type === 'pair' || last.type === 'triple') {
+    const r = ranksAsc.find((x) => x > minRank && (byRank.get(x)?.length ?? 0) >= size);
+    return r === undefined ? null : byRank.get(r)!.slice(0, size);
+  }
+  return null;
+}
+
 export function botStep(room: RoomBase, rng: () => number = Math.random): BotStep | null {
   if (!room.gameId || !room.game) return null;
   const players = room.players;
@@ -131,6 +156,47 @@ export function botStep(room: RoomBase, rng: () => number = Math.random): BotSte
       }
       if (count > total) return { botId: cur.id, action: { type: 'CHALLENGE' }, delay: 800 };
       return { botId: cur.id, action: { type: 'BID', count, face }, delay: 800 + rng() * 700 };
+    }
+
+    case 'blackjack': {
+      const s = room.game as BlackjackState;
+      if (s.stage !== 'playing') return null;
+      const cur = s.order[s.turn];
+      const p = players.find((x) => x.id === cur);
+      if (!p?.bot) return null;
+      const total = handTotal(s.hands[cur] ?? []);
+      const action = total < 16 ? 'HIT' : 'STAND';
+      return { botId: cur, action: { type: action }, delay: 700 + rng() * 600 };
+    }
+
+    case 'wuhuaguo': {
+      const s = room.game as WuState;
+      if (s.stage === 'declare') {
+        const id = s.order[s.declareTurn];
+        const p = players.find((x) => x.id === id);
+        if (!p?.bot) return null;
+        const special = detectSpecial(s.hands[id] ?? []);
+        return {
+          botId: id,
+          action: { type: special ? 'DECLARE' : 'SKIP_DECLARE' },
+          delay: 700 + rng() * 500,
+        };
+      }
+      if (s.stage === 'play') {
+        const id = s.order[s.turn];
+        const p = players.find((x) => x.id === id);
+        if (!p?.bot) return null;
+        const hand = s.hands[id] ?? [];
+        const last = s.lastPlay && s.lastPlay.playerId !== id ? s.lastPlay.combo : null;
+        const pick = botPick(hand, last);
+        if (!pick) return { botId: id, action: { type: 'PASS' }, delay: 650 + rng() * 400 };
+        return {
+          botId: id,
+          action: { type: 'PLAY', cards: pick.map(cardId) },
+          delay: 850 + rng() * 650,
+        };
+      }
+      return null;
     }
 
     case 'neverHave': {

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n';
 import { PlayerStrip } from '../components';
 import { sfx } from '../sfx';
+import { haptic } from '../celebrate';
 import type { GP } from './types';
 import type { ReactionState } from '../shared/games/reaction';
 
@@ -30,6 +31,10 @@ export default function ReactionGame({ api, room, state, you }: GP<ReactionState
       api.act({ type: 'TAP', ms: Math.round(performance.now() - goRef.current) });
     }
   };
+
+  useEffect(() => {
+    if (state.stage === 'result') haptic([30, 50, 30]);
+  }, [state.stage]);
 
   const stage = state.stage;
 

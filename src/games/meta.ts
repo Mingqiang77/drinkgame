@@ -8,7 +8,8 @@ export const GAME_ORDER: GameId[] = [
   'liarsDice',
   'king',
   'reaction',
-  'neverHave',
+  'blackjack',
+  'wuhuaguo',
 ];
 
 /** i18n key prefix for each game */
@@ -22,6 +23,8 @@ export const GAME_KEY: Record<GameId, string> = {
   king: 'king',
   reaction: 'reaction',
   neverHave: 'never',
+  blackjack: 'bj',
+  wuhuaguo: 'whg',
 };
 
 export const GAME_EMOJI: Record<GameId, string> = {
@@ -34,4 +37,6 @@ export const GAME_EMOJI: Record<GameId, string> = {
   king: '👑',
   reaction: '⚡',
   neverHave: '🙊',
+  blackjack: '♠️',
+  wuhuaguo: '🍇',
 };

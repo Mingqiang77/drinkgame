@@ -9,7 +9,9 @@ export type GameId =
   | 'liarsDice'
   | 'king'
   | 'reaction'
-  | 'neverHave';
+  | 'neverHave'
+  | 'blackjack'
+  | 'wuhuaguo';
 
 export type Intensity = 1 | 2 | 3;
 

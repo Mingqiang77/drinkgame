@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { Avatar } from '../components';
 import { cardText, PUNISH } from '../shared/content';
 import { sfx } from '../sfx';
+import { haptic } from '../celebrate';
 import type { GP } from './types';
 import type { KingState } from '../shared/games/king';
 
@@ -14,6 +15,10 @@ export default function KingGame({ api, room, state, you }: GP<KingState>) {
   const maxNumber = room.players.length - 1;
   const [target, setTarget] = useState<number | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (state.stage === 'reveal') haptic([20, 40, 20]);
+  }, [state.stage]);
 
   const pool = PUNISH.filter((c) => c.level <= room.settings.intensity);
   const chosenCard = pool.find((c) => c.id === cardId) ?? null;

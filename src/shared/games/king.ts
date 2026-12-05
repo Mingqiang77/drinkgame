@@ -39,7 +39,11 @@ export const king: GameDef<KingState> = {
       const maxNumber = ctx.players.length - 1;
       if (!Number.isInteger(target) || target < 1 || target > maxNumber) return null;
       if (!PUNISH.some((c) => c.id === cardId)) return null;
-      return { state: { ...state, order: { target, cardId }, stage: 'reveal' } };
+      const victim = Object.entries(state.numbers).find(([, num]) => num === target)?.[0];
+      return {
+        state: { ...state, order: { target, cardId }, stage: 'reveal' },
+        effects: victim ? [{ type: 'stats', playerId: victim, sips: 1 }] : [],
+      };
     }
 
     if (action.type === 'NEXT') {

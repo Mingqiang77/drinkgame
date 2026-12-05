@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { useI18n } from '../i18n';
 import { Avatar, Die } from '../components';
 import { sfx } from '../sfx';
+import { confetti, haptic } from '../celebrate';
 import type { GP } from './types';
 import type { DiceState } from '../shared/games/dice';
 
@@ -8,6 +10,12 @@ export default function DiceGame({ api, room, state, you }: GP<DiceState>) {
   const { t } = useI18n();
   const isHost = room.hostId === you;
   const rolled = state.stage === 'rolled';
+
+  useEffect(() => {
+    if (!rolled) return;
+    haptic([20, 40, 20]);
+    confetti(70);
+  }, [rolled]);
 
   const roll = () => {
     sfx.spin();

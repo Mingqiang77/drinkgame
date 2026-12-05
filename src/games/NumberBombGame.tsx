@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { PlayerStrip } from '../components';
 import { sfx } from '../sfx';
+import { haptic } from '../celebrate';
 import type { GP } from './types';
 import type { NumberBombState } from '../shared/games/numberBomb';
 
@@ -19,6 +20,10 @@ export default function NumberBombGame({ api, room, state, you }: GP<NumberBombS
     api.act({ type: 'GUESS', n });
     setValue('');
   };
+
+  useEffect(() => {
+    if (state.loser) haptic([40, 60, 40]);
+  }, [state.loser]);
 
   const range = state.max - state.min;
 

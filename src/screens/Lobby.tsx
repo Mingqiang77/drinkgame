@@ -7,12 +7,14 @@ import { GAME_EMOJI, GAME_KEY, GAME_ORDER } from '../games/meta';
 import { setSound, sfx } from '../sfx';
 import type { GameId, Intensity } from '../shared/types';
 import { RulesBody } from '../games/RulesBody';
+import { RecapSheet } from '../Recap';
 
 export default function Lobby({ api }: { api: RoomApi }) {
   const { t } = useI18n();
   const room = api.room!;
   const isHost = room.hostId === api.you;
   const [share, setShare] = useState(false);
+  const [recap, setRecap] = useState(false);
   const [detail, setDetail] = useState<GameId | null>(null);
   const [copied, setCopied] = useState(false);
   const [sound, setSound] = useState(() => localStorage.getItem('drinkgame.sound') !== '0');
@@ -69,19 +71,30 @@ export default function Lobby({ api }: { api: RoomApi }) {
         <span>
           {t('lobby.players')} · {room.players.length}
         </span>
-        {isHost ? (
+        <div className="players-head-actions">
           <button
             className="chip-btn"
             onClick={() => {
               sfx.click();
-              api.addBot();
+              setRecap(true);
             }}
           >
-            {t('lobby.addBot')}
+            🏆 {t('lobby.recap')}
           </button>
-        ) : (
-          <span className="muted">{t('lobby.waiting')}</span>
-        )}
+          {isHost ? (
+            <button
+              className="chip-btn"
+              onClick={() => {
+                sfx.click();
+                api.addBot();
+              }}
+            >
+              {t('lobby.addBot')}
+            </button>
+          ) : (
+            <span className="muted">{t('lobby.waiting')}</span>
+          )}
+        </div>
       </div>
 
       <div className="players-grid">
@@ -92,6 +105,18 @@ export default function Lobby({ api }: { api: RoomApi }) {
               <span className="pcard-name">{p.name}</span>
               {p.id === room.hostId ? <span className="pcard-role">{t('lobby.host')}</span> : null}
             </div>
+            {isHost && p.bot ? (
+              <button
+                className="pcard-remove"
+                aria-label={t('lobby.removeBot')}
+                onClick={() => {
+                  sfx.tap();
+                  api.kick(p.id);
+                }}
+              >
+                ✕
+              </button>
+            ) : null}
           </div>
         ))}
       </div>
@@ -100,6 +125,20 @@ export default function Lobby({ api }: { api: RoomApi }) {
         <h2>{t('lobby.choose')}</h2>
         <span className="muted small">{isHost ? t('lobby.botHint') : t('lobby.waiting')}</span>
       </div>
+
+      {isHost ? (
+        <button
+          className="btn random-btn"
+          onClick={() => {
+            sfx.click();
+            const pool = GAME_ORDER.filter((id) => canPlayCount(id, room.players.length));
+            const pickId = pool[Math.floor(Math.random() * pool.length)];
+            if (pickId) api.start(pickId);
+          }}
+        >
+          🎲 {t('lobby.random')}
+        </button>
+      ) : null}
 
       <div className="game-grid">
         {GAME_ORDER.map((id) => {
@@ -171,6 +210,8 @@ export default function Lobby({ api }: { api: RoomApi }) {
           {copied ? t('lobby.copied') : t('lobby.link')}
         </button>
       </Sheet>
+
+      <RecapSheet open={recap} onClose={() => setRecap(false)} room={room} />
 
       <Sheet open={detail !== null} onClose={() => setDetail(null)} title={t('rules.open')}>
         {detail ? (

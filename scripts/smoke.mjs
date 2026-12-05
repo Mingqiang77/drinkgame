@@ -116,6 +116,12 @@ async function main() {
   await b.act({ type: 'NEXT' });
   await sleep(300);
   check('转盘：别人不能替你点下一位', a.room.game.turn === 0 && a.room.game.result !== null);
+  // 如果转到「指定一人」，先点人再推进
+  if (a.room.game.segments[a.room.game.result] === 'pick' && !a.room.game.picked) {
+    const other = a.room.players.find((p) => p.id !== a.you);
+    await a.act({ type: 'PICK', playerId: other.id });
+    await a.waitRoom((r) => r.game.picked, 'wheel pick');
+  }
   await a.act({ type: 'NEXT' });
   await a.waitRoom((r) => r.game && r.game.turn === 1 && r.game.result === null, 'wheel next');
   check('转盘：下一位换人', a.room.game.turn === 1);
@@ -228,17 +234,72 @@ async function main() {
   check('反应挑战：最慢的人被判定', !!a.room.game.loser);
   check('反应挑战：4 人成绩齐全', Object.keys(a.room.game.times).length === 4);
 
-  // ---- 我从未
-  a.send({ t: 'start', gameId: 'neverHave' });
-  await a.waitRoom((r) => r.gameId === 'neverHave', 'never start');
-  check('我从未：投票前隐藏他人选择', Object.keys(a.room.game.votes).length === 0);
-  await a.act({ type: 'VOTE', did: true });
-  await b.act({ type: 'VOTE', did: false });
-  await cc.act({ type: 'VOTE', did: true });
-  await d.act({ type: 'VOTE', did: false });
-  await a.waitRoom((r) => r.game.stage === 'reveal', 'never reveal');
-  check('我从未：全员投完自动揭晓', a.room.game.stage === 'reveal');
-  check('我从未：做过的计入战报', a.room.stats[a.you].sips >= 1);
+  // ---- 21 点
+  a.send({ t: 'start', gameId: 'blackjack' });
+  await a.waitRoom((r) => r.gameId === 'blackjack', 'bj start');
+  check('21 点：每人两张牌', a.room.game.hands[a.you]?.length === 2 && a.room.game.hands[b.you]?.length === 2);
+  check('21 点：庄家第二张扣着', a.room.game.dealer.length === 1);
+
+  const bjClient = () => {
+    const id = a.room.game.order[a.room.game.turn];
+    return [a, b, cc, d].find((c) => c.you === id);
+  };
+  const firstMover = bjClient();
+  const firstId = firstMover.you;
+  await firstMover.act({ type: 'HIT' });
+  await a.waitRoom(
+    (r) => r.game.stage === 'reveal' || (r.game.hands[firstId]?.length ?? 0) >= 3,
+    'bj hit',
+  );
+  check('21 点：要牌后手牌增加', (a.room.game.hands[firstId]?.length ?? 0) >= 3 || a.room.game.stage === 'reveal');
+
+  for (let i = 0; i < 12 && a.room.game.stage === 'playing'; i++) {
+    await bjClient().act({ type: 'STAND' });
+    await sleep(350);
+  }
+  await a.waitRoom((r) => r.game.stage === 'reveal', 'bj reveal');
+  check('21 点：全部停牌后庄家补牌并结算', a.room.game.dealerTotal > 0 && Object.keys(a.room.game.results).length === 4);
+  await a.act({ type: 'NEXT' });
+  await a.waitRoom((r) => r.game.round === 2, 'bj next');
+  check('21 点：下一局重新发牌', a.room.game.hands[a.you]?.length === 2);
+
+  // ---- 五花果
+  a.send({ t: 'start', gameId: 'wuhuaguo' });
+  await a.waitRoom((r) => r.gameId === 'wuhuaguo', 'whg start');
+  await Promise.all([b, cc, d].map((c) => c.waitRoom((r) => r.gameId === 'wuhuaguo', 'whg sync')));
+  await sleep(150);
+  check('五花果：每人 13 张', Object.values(a.room.game.counts).every((n) => n === 13));
+  const whgLeader = a.room.game.leaderId;
+  const whgHolder = [a, b, cc, d].find((c) => (c.room?.game?.hands?.[c.you] ?? []).some((card) => card.r === 3 && card.s === 1));
+  check('五花果：红桃 3 持有者先手', !!whgHolder && whgHolder.you === whgLeader);
+  check('五花果：先声明无花果', a.room.game.stage === 'declare');
+  for (let i = 0; i < 10 && a.room.game.stage === 'declare'; i++) {
+    const declarer = a.room.game.order[a.room.game.declareTurn];
+    const cl = [a, b, cc, d].find((c) => c.you === declarer);
+    await cl.act({ type: 'SKIP_DECLARE' });
+    await sleep(300);
+  }
+  await a.waitRoom((r) => r.game.stage === 'play', 'whg play');
+  check('五花果：声明完进入出牌', a.room.game.stage === 'play');
+  const whgTurn = a.room.game.order[a.room.game.turn];
+  const whgClient = [a, b, cc, d].find((c) => c.you === whgTurn);
+  const whgHand = whgClient.room.game.hands[whgClient.you];
+  const lowest = whgHand.slice().sort((x, y) => x.r - y.r)[0];
+  await whgClient.act({ type: 'PLAY', cards: [`${lowest.r}_${lowest.s}`] });
+  await a.waitRoom((r) => r.game.counts[whgTurn] === 12, 'whg play card');
+  check('五花果：出单张后手牌减一', a.room.game.counts[whgTurn] === 12);
+  const n4 = a.room.game.order.length;
+  const expectedNext = a.room.game.order[(a.room.game.order.indexOf(whgTurn) - 1 + n4) % n4];
+  check('五花果：逆时针轮到下家', a.room.game.order[a.room.game.turn] === expectedNext);
+
+  for (let i = 0; i < 3; i++) {
+    const pid = a.room.game.order[a.room.game.turn];
+    const cl = [a, b, cc, d].find((c) => c.you === pid);
+    await cl.act({ type: 'PASS' });
+    await sleep(300);
+  }
+  await a.waitRoom((r) => r.game.lastPlay === null, 'whg new trick');
+  check('五花果：三家都不要后重新开轮', a.room.game.lastPlay === null && a.room.game.order[a.room.game.turn] === whgTurn);
 
   // ---- 设置 / 无酒精
   await a.send({ t: 'settings', patch: { noAlcohol: true, intensity: 1 } });
@@ -252,6 +313,17 @@ async function main() {
   a.send({ t: 'lobby' });
   await a.waitRoom((r) => r.phase === 'lobby', 'lobby');
   check('回大厅清空游戏', a.room.gameId === null);
+
+  // ---- 机器人增删
+  a.send({ t: 'addBot' });
+  await a.waitRoom((r) => r.players.length === 5, 'add bot');
+  const botId = a.room.players.find((p) => p.bot)?.id;
+  await b.send({ t: 'kick', playerId: botId });
+  await sleep(300);
+  check('非房主不能移除机器人', a.room.players.some((p) => p.id === botId));
+  a.send({ t: 'kick', playerId: botId });
+  await a.waitRoom((r) => r.players.length === 4, 'kick bot');
+  check('房主可以移除机器人', !a.room.players.some((p) => p.id === botId));
 
   // ---- 单人 + 机器人
   const e = makeClient('独狼');
@@ -294,6 +366,11 @@ async function main() {
   await f.waitRoom((r) => r.gameId === 'wheel', 'wheel solo start');
   await f.act({ type: 'SPIN' });
   await f.waitRoom((r) => r.game && r.game.result !== null, 'wheel solo result');
+  if (f.room.game.segments[f.room.game.result] === 'pick' && !f.room.game.picked) {
+    const other = f.room.players.find((p) => p.id !== f.you);
+    await f.act({ type: 'PICK', playerId: other.id });
+    await f.waitRoom((r) => r.game.picked, 'wheel solo pick');
+  }
   await f.act({ type: 'NEXT' });
   await f.waitRoom((r) => r.game.turn === 1, 'wheel solo next');
   await f.waitRoom((r) => r.game.turn === 0 && r.game.result === null, 'bot advances turn', 15000);

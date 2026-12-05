@@ -151,6 +151,7 @@ export function useRoom() {
 
   const start = useCallback((gameId: GameId) => send({ t: 'start', gameId }), [send]);
   const addBot = useCallback(() => send({ t: 'addBot' }), [send]);
+  const kick = useCallback((playerId: string) => send({ t: 'kick', playerId }), [send]);
   const act = useCallback((a: GameAction) => send({ t: 'action', a }), [send]);
   const lobby = useCallback(() => send({ t: 'lobby' }), [send]);
   const settings = useCallback((patch: Partial<RoomSettings>) => send({ t: 'settings', patch }), [send]);
@@ -175,6 +176,7 @@ export function useRoom() {
     join,
     start,
     addBot,
+    kick,
     act,
     lobby,
     settings,

@@ -14,6 +14,8 @@ import LiarDiceGame from '../games/LiarDiceGame';
 import KingGame from '../games/KingGame';
 import ReactionGame from '../games/ReactionGame';
 import NeverGame from '../games/NeverGame';
+import BlackjackGame from '../games/BlackjackGame';
+import WuHuaGuoGame from '../games/WuHuaGuoGame';
 import { RulesBody } from '../games/RulesBody';
 
 const COMPONENTS: Record<GameId, ComponentType<GP<any>>> = {
@@ -26,6 +28,8 @@ const COMPONENTS: Record<GameId, ComponentType<GP<any>>> = {
   king: KingGame,
   reaction: ReactionGame,
   neverHave: NeverGame,
+  blackjack: BlackjackGame,
+  wuhuaguo: WuHuaGuoGame,
 };
 
 export default function GameView({ api }: { api: RoomApi }) {
@@ -38,7 +42,7 @@ export default function GameView({ api }: { api: RoomApi }) {
   const isHost = room.hostId === api.you;
 
   return (
-    <div className={`screen game game-${id}`}>
+    <div className={`screen game game-${id}`} key={id}>
       <GameHead
         room={room}
         api={api}

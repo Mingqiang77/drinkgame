@@ -1,0 +1,15 @@
+{
+  "name": "酒局 · 喝酒小游戏",
+  "short_name": "酒局",
+  "description": "8 种多人喝酒小游戏，扫码开局",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08060d",
+  "theme_color": "#08060d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

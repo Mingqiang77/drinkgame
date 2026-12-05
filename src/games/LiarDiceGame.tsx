@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { Die, PlayerStrip } from '../components';
 import { sfx } from '../sfx';
+import { confetti, haptic } from '../celebrate';
 import type { GP } from './types';
 import { DICE_PER_PLAYER, type LiarState } from '../shared/games/liarsDice';
 
@@ -39,6 +40,12 @@ export default function LiarDiceGame({ api, room, state, you }: GP<LiarState>) {
   const valid = bid
     ? count > bid.count || (count === bid.count && face > bid.face)
     : true;
+
+  useEffect(() => {
+    if (state.stage !== 'reveal') return;
+    haptic([25, 45, 25]);
+    confetti(80);
+  }, [state.stage]);
 
   const call = () => {
     if (!valid) return;

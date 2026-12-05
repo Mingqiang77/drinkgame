@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { PlayerStrip } from '../components';
 import { sfx } from '../sfx';
+import { confetti, haptic } from '../celebrate';
 import type { GP } from './types';
 import type { WheelState } from '../shared/games/wheel';
 
@@ -24,13 +25,23 @@ const SEG_EMOJI: Record<string, string> = {
   sip: '🍺',
   half: '🍷',
   shot: '🥃',
-  double: '🍻',
+  double: '🍹',
+  triple: '🍻',
   all: '🥂',
-  pick: '👉',
+  all2: '🎉',
+  opposite: '🤝',
+  prev: '⏮️',
   next: '⏭️',
+  fast: '⏱️',
+  lastHand: '✋',
+  eyesClosed: '😌',
+  stand: '🧍',
+  freeze: '🧊',
+  clap: '👏',
   water: '💧',
   squat: '🏋️',
   refill: '🍾',
+  pick: '👉',
   immune: '🛡️',
 };
 
@@ -53,6 +64,7 @@ export default function WheelGame({ api, room, state, you }: GP<WheelState>) {
   const picked = state.picked ? players.find((p) => p.id === state.picked) : null;
   const awaitingPick = seg === 'pick' && !state.picked;
   const reveal = showResult && seg !== null;
+  const dense = state.segments.length > 14;
 
   useEffect(() => {
     if (state.nonce === lastNonce.current) return;
@@ -64,6 +76,8 @@ export default function WheelGame({ api, room, state, you }: GP<WheelState>) {
       setSpinning(false);
       setShowResult(true);
       sfx.win();
+      haptic(25);
+      confetti(55);
     }, 4400);
     return () => window.clearTimeout(id);
   }, [state.nonce]);
@@ -106,7 +120,7 @@ export default function WheelGame({ api, room, state, you }: GP<WheelState>) {
       <div className="wheel-stage">
         <div className="wheel-pointer" />
         <div
-          className={`wheel${spinning ? ' spinning' : ''}`}
+          className={`wheel${spinning ? ' spinning' : ''}${dense ? ' dense' : ''}`}
           style={{
             background: gradient(state.segments.length),
             transform: `rotate(${state.rotation}deg)`,
@@ -125,7 +139,7 @@ export default function WheelGame({ api, room, state, you }: GP<WheelState>) {
         </div>
       </div>
 
-      <div className="wheel-legend">
+      <div className={`wheel-legend${dense ? ' dense' : ''}`}>
         {state.segments.map((s, i) => (
           <span key={i}>
             <i style={{ background: COLORS[i % COLORS.length] }} />
